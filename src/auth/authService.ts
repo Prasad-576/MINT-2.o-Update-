@@ -1,5 +1,6 @@
 import { LoginCredentials, AuthResponse, User } from './authTypes';
 import { setSession, clearSession } from './authUtils';
+import { SEED_USERS } from './seedUsers';
 
 export const authService = {
   login: async (credentials: LoginCredentials): Promise<AuthResponse> => {
@@ -9,30 +10,17 @@ export const authService = {
         const email = credentials.email.trim();
         const password = credentials.password?.trim();
 
-        if (email === 'tarkadesignstudio@gmail.com' && password === '1234567890') {
+        const match = SEED_USERS.find(
+          (u) => u.email === email && u.password === password
+        );
+
+        if (match) {
           const user: User = {
-            id: '3',
-            email,
-            role: 'founder',
-            name: 'David Kim'
-          };
-          setSession(user);
-          resolve({ user });
-        } else if (email === 'prasadbange5@gmail.com' && password === '123456789') {
-          const user: User = {
-            id: '2',
-            email,
-            role: 'manager',
-            name: 'Sarah Chen'
-          };
-          setSession(user);
-          resolve({ user });
-        } else if (email === 'prasadbange2@gmail.com' && password === '12345678') {
-          const user: User = {
-            id: '1',
-            email,
-            role: 'employee',
-            name: 'Alex Morgan'
+            id: match.id,
+            email: match.email,
+            role: match.role,
+            name: match.name,
+            employeeId: match.employeeId,
           };
           setSession(user);
           resolve({ user });
@@ -50,5 +38,5 @@ export const authService = {
         resolve();
       }, 300);
     });
-  }
+  },
 };

@@ -4,7 +4,7 @@ import Header from './Header';
 
 const FounderLayout = () => {
   return (
-    <div className="flex min-h-screen bg-[#f8f9fa] font-sans">
+    <div className="flex min-h-screen bg-canvas font-sans">
       <FounderSidebar />
       <div className="flex-1 ml-[220px] flex flex-col min-h-screen">
         <Header />

@@ -1,8 +1,12 @@
-import { ReactNode } from 'react';
+import { ReactNode, useMemo } from 'react';
 import Card from '../Common/Card';
 import Badge from '../Common/Badge';
 import { Clock, Calendar, CheckCircle, User, Briefcase } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { useTasks } from '@hooks/useTasks';
+import { formatDate, formatTime, isOverdue } from '@utils/date';
+import { personName } from '@utils/people';
+import { Task } from '../../types/task';
 
 interface DeadlineProps {
   dotColor: string;
@@ -21,13 +25,26 @@ const priorityColors = {
   Low: 'green',
 } as const;
 
-const DeadlineItem = ({ dotColor, dateStr, title, timeStr, priority, assignedBy, department, statusIcon }: DeadlineProps) => (
+const getAssignerName = (assignedById: string): string => personName(assignedById, assignedById);
+
+const DeadlineItem = ({
+  dotColor,
+  dateStr,
+  title,
+  timeStr,
+  priority,
+  assignedBy,
+  department,
+  statusIcon,
+}: DeadlineProps) => (
   <Card hoverEffect className="mb-4 last:mb-0 !p-4 !rounded-xl relative overflow-hidden group">
     <div className={`absolute left-0 top-0 bottom-0 w-1 ${dotColor}`} />
-    
+
     <div className="flex justify-between items-start mb-2 pl-2">
       <div className="flex flex-col">
-        <h4 className="text-[15px] font-bold text-gray-900 leading-tight group-hover:text-teal-primary transition-colors">{title}</h4>
+        <h4 className="text-[13px] font-bold text-gray-900 leading-tight group-hover:text-teal-primary transition-colors">
+          {title}
+        </h4>
       </div>
       <Badge color={priorityColors[priority]}>{priority}</Badge>
     </div>
@@ -47,7 +64,7 @@ const DeadlineItem = ({ dotColor, dateStr, title, timeStr, priority, assignedBy,
         </div>
       )}
     </div>
-    
+
     {(assignedBy || department) && (
       <div className="flex flex-wrap items-center gap-x-4 pl-2 pt-2 mt-2 border-t border-gray-100 text-xs text-gray-500">
         {assignedBy && (
@@ -68,39 +85,62 @@ const DeadlineItem = ({ dotColor, dateStr, title, timeStr, priority, assignedBy,
 );
 
 const DeadlineList = () => {
+  const { myTasks } = useTasks();
+
+  const upcomingTasks = useMemo(() => {
+    return myTasks
+      .filter((t: Task) => t.status !== 'Completed' && t.status !== 'Approved')
+      .sort((a, b) => new Date(a.dueAt).getTime() - new Date(b.dueAt).getTime())
+      .slice(0, 3);
+  }, [myTasks]);
+
   return (
-    <motion.div 
+    <motion.div
       initial="initial"
       animate="animate"
       variants={{ animate: { transition: { staggerChildren: 0.1 } } }}
-      className="mt-8"
     >
       <Card className="!p-4">
         <div className="flex justify-between items-center mb-4">
           <h3 className="text-sm font-semibold text-gray-900">Upcoming deadlines</h3>
-          <a href="#" className="text-sm font-semibold text-teal-primary hover:text-teal-hover">View calendar</a>
+          <span className="text-xs text-gray-400">{upcomingTasks.length} active</span>
         </div>
-      
-        <DeadlineItem
-          dotColor="bg-red-500"
-          dateStr="Today"
-          title="Redesign onboarding flow — final review"
-          timeStr="6:00 PM"
-          priority="High"
-          assignedBy="Priya Nair"
-          department="NimbusCRM · Design System"
-          statusIcon={<><CheckCircle size={14} /> <span>In Review</span></>}
-        />
-        <DeadlineItem
-          dotColor="bg-orange-500"
-          dateStr="Tomorrow"
-          title="QA regression — checkout module"
-          timeStr="2:00 PM"
-          priority="Medium"
-          assignedBy="Daniel Osei"
-          department="Atlas Billing · QA"
-          statusIcon={<><CheckCircle size={14} className="text-orange-500" /> <span className="text-orange-600">Testing</span></>}
-        />
+
+        {upcomingTasks.length > 0 ? (
+          upcomingTasks.map((task) => {
+            const overdue = isOverdue(task.dueAt, task.status);
+            const dotColor = overdue
+              ? 'bg-red-500'
+              : task.priority === 'High'
+                ? 'bg-red-500'
+                : task.priority === 'Medium'
+                  ? 'bg-orange-500'
+                  : 'bg-green-500';
+
+            return (
+              <DeadlineItem
+                key={task.id}
+                dotColor={dotColor}
+                dateStr={formatDate(task.dueAt)}
+                title={task.title}
+                timeStr={formatTime(task.dueAt)}
+                priority={task.priority}
+                assignedBy={getAssignerName(task.assignedById)}
+                department={`${task.project} · ${task.department}`}
+                statusIcon={
+                  <span className="flex items-center gap-1 text-[11px]">
+                    <CheckCircle size={13} />
+                    <span>{task.status}</span>
+                  </span>
+                }
+              />
+            );
+          })
+        ) : (
+          <div className="py-6 text-center text-xs text-gray-500">
+            No upcoming deadlines found.
+          </div>
+        )}
       </Card>
     </motion.div>
   );

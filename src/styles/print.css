@@ -1,0 +1,50 @@
+/*
+ * Print stylesheet for /manager/reports. Every rule is scoped to pages that
+ * contain .report-print, so printing elsewhere is unaffected.
+ */
+.print-only {
+  display: none;
+}
+
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  body:has(.report-print) {
+    background: #fff !important;
+  }
+
+  /* Hide app chrome and controls. */
+  body:has(.report-print) aside,
+  body:has(.report-print) header,
+  body:has(.report-print) nav,
+  body:has(.report-print) .no-print {
+    display: none !important;
+  }
+
+  body:has(.report-print) .print-only {
+    display: block !important;
+  }
+
+  /* The content column is offset for the fixed sidebar on screen. */
+  body:has(.report-print) .manager-content {
+    margin-left: 0 !important;
+  }
+
+  body:has(.report-print) main {
+    padding: 0 !important;
+  }
+
+  body:has(.report-print) .report-print figure,
+  body:has(.report-print) .report-print table,
+  body:has(.report-print) .report-print .break-inside-avoid {
+    break-inside: avoid;
+  }
+
+  body:has(.report-print) * {
+    box-shadow: none !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

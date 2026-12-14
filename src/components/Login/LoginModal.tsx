@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { CheckCircle2, AlertCircle } from 'lucide-react';
 import Button from '../Common/Button';
 import Modal from '../Common/Modal';
-import { authService } from '../../auth/authService';
+import { useAuth } from '@hooks/useAuth';
 
 interface LoginModalProps {
   isOpen: boolean;
@@ -21,6 +21,7 @@ const LoginModal = ({ isOpen, onClose }: LoginModalProps) => {
   const [isLoading, setIsLoading] = useState(false);
   
   const navigate = useNavigate();
+  const { login } = useAuth();
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -28,7 +29,7 @@ const LoginModal = ({ isOpen, onClose }: LoginModalProps) => {
     setStatus('idle');
     
     try {
-      const response = await authService.login({ email, password });
+      const response = await login({ email, password });
       
       setStatus('success');
       
@@ -51,9 +52,9 @@ const LoginModal = ({ isOpen, onClose }: LoginModalProps) => {
           navigate('/dashboard');
         }, 1500);
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       setStatus('error');
-      setMessage(error.message || 'Invalid email or password.');
+      setMessage(error instanceof Error ? error.message : 'Invalid email or password.');
       setIsLoading(false);
     }
   };

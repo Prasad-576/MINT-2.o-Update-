@@ -3,7 +3,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Button from '../Common/Button';
-// @ts-ignore
 import logo from '../../assets/Tarka logo.png';
 
 interface NavbarProps {

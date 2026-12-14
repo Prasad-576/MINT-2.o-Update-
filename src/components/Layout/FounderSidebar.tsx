@@ -17,14 +17,16 @@ import {
   Settings,
   LogOut
 } from 'lucide-react';
-// @ts-ignore
 import tarkaLogo from '../../assets/Tarka logo.png';
 import { authService } from '../../auth/authService';
 import { motion } from 'framer-motion';
+import { useFounderApprovals } from '@hooks/useFounderApprovals';
 
 const FounderSidebar = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  // Live count of forwarded submissions waiting for sign-off.
+  const approvalsCount = useFounderApprovals().items.length;
 
   const handleLogout = async () => {
     await authService.logout();
@@ -34,7 +36,7 @@ const FounderSidebar = () => {
   const workspaceLinks = [
     { name: 'My Tasks', icon: <CheckSquare size={18} />, path: '/founder', badge: 3 },
     { name: 'Company Tasks', icon: <LayoutList size={18} />, path: '/founder/company-tasks' },
-    { name: 'Task Approvals', icon: <ClipboardCheck size={18} />, path: '/founder/approvals', badge: 6 },
+    { name: 'Task Approvals', icon: <ClipboardCheck size={18} />, path: '/founder/approvals', badge: approvalsCount > 0 ? approvalsCount : undefined },
     { name: 'Projects', icon: <Briefcase size={18} />, path: '/founder/projects' },
     { name: 'Departments', icon: <Grid size={18} />, path: '/founder/departments' },
   ];
@@ -55,7 +57,14 @@ const FounderSidebar = () => {
     { name: 'Company Settings', icon: <Settings size={18} />, path: '/founder/settings' },
   ];
 
-  const renderLinks = (links: any[]) => {
+  interface FounderSidebarLink {
+    name: string;
+    icon: React.ReactNode;
+    path: string;
+    badge?: number;
+  }
+
+  const renderLinks = (links: FounderSidebarLink[]) => {
     return links.map((link) => {
       const isActive = link.path === '/founder' 
         ? location.pathname === '/founder' 

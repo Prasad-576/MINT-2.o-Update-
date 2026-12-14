@@ -1,5 +1,5 @@
 import { ReactNode } from 'react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 
 interface PageTransitionProps {
   children: ReactNode;
@@ -31,12 +31,22 @@ const pageVariants = {
 };
 
 const PageTransition = ({ children, className = '' }: PageTransitionProps) => {
+  const shouldReduceMotion = useReducedMotion();
+
+  const activeVariants = shouldReduceMotion
+    ? {
+        initial: { opacity: 1, y: 0 },
+        animate: { opacity: 1, y: 0, transition: { duration: 0 } },
+        exit: { opacity: 1, y: 0, transition: { duration: 0 } },
+      }
+    : pageVariants;
+
   return (
     <motion.div
       initial="initial"
       animate="animate"
       exit="exit"
-      variants={pageVariants}
+      variants={activeVariants}
       className={`w-full ${className}`}
     >
       {children}

@@ -15,8 +15,8 @@ const Hero = ({ onOpenLogin }: HeroProps) => {
       {/* Abstract Grid Background */}
       <div className="absolute inset-0 -z-10 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px]"></div>
       <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_60%_50%_at_50%_0%,#00000008_0%,transparent_100%)]"></div>
-      <div className="absolute top-0 right-1/4 w-96 h-96 bg-blue-400/10 rounded-full blur-3xl -z-10"></div>
-      <div className="absolute bottom-0 left-1/4 w-96 h-96 bg-indigo-400/10 rounded-full blur-3xl -z-10"></div>
+      <div className="absolute top-0 right-1/4 w-96 h-96 bg-teal-400/15 rounded-full blur-3xl -z-10"></div>
+      <div className="absolute bottom-0 left-1/4 w-96 h-96 bg-emerald-300/15 rounded-full blur-3xl -z-10"></div>
 
       <div className="max-w-7xl mx-auto px-6 relative w-full">
         <div className="text-center max-w-3xl mx-auto">
@@ -25,7 +25,7 @@ const Hero = ({ onOpenLogin }: HeroProps) => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
           >
-            <Badge color="blue" className="mb-6 inline-flex px-3 py-1.5 text-sm rounded-full shadow-sm">
+            <Badge color="teal" className="mb-6 inline-flex px-3 py-1.5 text-sm rounded-full shadow-sm">
               ✨ The New Standard in Team Management
             </Badge>
           </motion.div>
@@ -36,7 +36,7 @@ const Hero = ({ onOpenLogin }: HeroProps) => {
             transition={{ duration: 0.5, delay: 0.1 }}
             className="text-5xl md:text-6xl lg:text-7xl font-extrabold text-gray-900 tracking-tight leading-[1.1] mb-6"
           >
-            Manage Employees, Tasks & Deadlines From One <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600">Smart</span> Dashboard
+            Manage Employees, Tasks & Deadlines From One <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-primary to-emerald-500">Smart</span> Dashboard
           </motion.h1>
           
           <motion.p 
@@ -54,7 +54,7 @@ const Hero = ({ onOpenLogin }: HeroProps) => {
             transition={{ duration: 0.5, delay: 0.3 }}
             className="flex flex-col sm:flex-row items-center justify-center gap-4"
           >
-            <Button onClick={onOpenLogin} variant="primary" className="w-full sm:w-auto px-8 py-3.5 text-lg font-semibold shadow-lg shadow-blue-600/30 rounded-xl">
+            <Button onClick={onOpenLogin} variant="primary" className="w-full sm:w-auto px-8 py-3.5 text-lg font-semibold shadow-lg shadow-teal-primary/25 rounded-xl">
               Apply for Credentials
             </Button>
             <Button onClick={onOpenLogin} variant="outline" className="w-full sm:w-auto px-8 py-3.5 text-lg font-semibold border-2 rounded-xl bg-white/50 backdrop-blur-sm">
@@ -105,7 +105,7 @@ const Hero = ({ onOpenLogin }: HeroProps) => {
             }}
             className="absolute top-1/3 -right-12 xl:right-0 z-10 w-64"
           >
-            <Card className="shadow-2xl shadow-blue-900/5 backdrop-blur-xl bg-white/90 border-white p-5">
+            <Card className="shadow-2xl shadow-teal-900/5 backdrop-blur-xl bg-white/90 border-white p-5">
               <div className="flex items-center justify-between mb-4">
                 <div className="p-2 bg-teal-primary/5 text-teal-primary rounded-lg">
                   <BarChart3 size={20} />

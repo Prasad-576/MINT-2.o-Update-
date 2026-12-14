@@ -19,7 +19,7 @@ const Button = ({ children, variant = 'primary', className = '', ...props }: But
     <motion.button
       whileHover={{ scale: 1.01 }}
       whileTap={{ scale: 0.99 }}
-      className={`inline-flex items-center justify-center px-3 py-1.5 text-sm font-medium rounded-lg transition-colors focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-100 ${variantStyles[variant]} ${className}`}
+      className={`inline-flex items-center justify-center px-3 py-1.5 text-sm font-medium rounded-lg transition-colors focus:outline-none focus-visible:ring-4 focus-visible:ring-teal-primary/20 ${variantStyles[variant]} ${className}`}
       {...props}
     >
       {children}
