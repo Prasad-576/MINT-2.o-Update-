@@ -8,16 +8,16 @@ interface CardProps {
 }
 
 const Card = ({ children, className = '', hoverEffect = false }: CardProps) => {
-  const baseClasses = 'bg-white rounded-lg p-4 shadow-sm border border-gray-200/60';
+  const baseClasses = 'bg-white rounded-lg p-4 shadow-card border border-gray-200/70 transition-colors';
   
   const cardVariants = {
     initial: { opacity: 0, y: 10 },
     animate: { opacity: 1, y: 0 },
   };
 
-  // Premium SaaS hover animation: clear upward lift, slightly larger scale, deeper shadow, smooth transition
+  // Hover: a small lift, a soft shadow and a teal border tint.
   const hoverClasses = hoverEffect 
-    ? 'transition-all duration-300 ease-out hover:-translate-y-1.5 hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-900/10 hover:border-blue-200/50 z-10 hover:z-20' 
+    ? 'transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-card-hover hover:border-teal-primary/25 z-10 hover:z-20' 
     : '';
 
   return (

@@ -1,13 +1,10 @@
-export interface User {
-  id: string;
-  email: string;
-  role: 'employee' | 'manager' | 'founder';
-  name: string;
-}
+import { User } from '../types/user';
+
+export type { User };
 
 export interface LoginCredentials {
   email: string;
-  password?: string; // Optional if we just validate in service
+  password?: string;
 }
 
 export interface AuthResponse {

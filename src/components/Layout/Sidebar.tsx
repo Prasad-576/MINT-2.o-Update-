@@ -1,3 +1,4 @@
+import React from 'react';
 import { NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { 
   LayoutDashboard, 
@@ -5,47 +6,92 @@ import {
   MessageSquare, 
   Users, 
   CalendarClock, 
-  User, 
+  CalendarCheck,
+  Megaphone,
+  User as UserIcon, 
   Settings, 
-  LogOut 
+  LogOut,
+  X 
 } from 'lucide-react';
 import tarkaLogo from '@assets/Tarka logo.png';
-import { authService } from '../../auth/authService';
 import { motion } from 'framer-motion';
+import { useAuth } from '@hooks/useAuth';
+import { useTasks } from '@hooks/useTasks';
+import { useMessaging } from '@hooks/useMessaging';
 
-const Sidebar = () => {
+interface SidebarLinkItem {
+  name: string;
+  icon: React.ReactNode;
+  path: string;
+  badge?: number;
+}
+
+interface SidebarProps {
+  isMobileOpen?: boolean;
+  onCloseMobile?: () => void;
+}
+
+const getInitials = (name?: string): string => {
+  if (!name) return 'U';
+  const parts = name.trim().split(/\s+/);
+  if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+};
+
+const Sidebar = ({ isMobileOpen = false, onCloseMobile }: SidebarProps) => {
   const navigate = useNavigate();
   const location = useLocation();
+  const { user, employee, logout } = useAuth();
+  const { statusCounts } = useTasks();
 
   const handleLogout = async () => {
-    await authService.logout();
+    await logout();
     navigate('/');
   };
 
-  const workspaceLinks = [
+  const { unread: unreadMessagesCount } = useMessaging();
+
+  const workspaceLinks: SidebarLinkItem[] = [
     { name: 'Dashboard', icon: <LayoutDashboard size={18} />, path: '/dashboard' },
-    { name: 'My Tasks', icon: <CheckSquare size={18} />, path: '/dashboard/tasks', badge: 6 },
-    { name: 'Messages', icon: <MessageSquare size={18} />, path: '/dashboard/messages', badge: 3 },
+    {
+      name: 'My Tasks',
+      icon: <CheckSquare size={18} />,
+      path: '/dashboard/tasks',
+      badge: statusCounts.active > 0 ? statusCounts.active : undefined,
+    },
+    {
+      name: 'Messages',
+      icon: <MessageSquare size={18} />,
+      path: '/dashboard/messages',
+      badge: unreadMessagesCount > 0 ? unreadMessagesCount : undefined,
+    },
+    {
+      name: 'Announcements',
+      icon: <Megaphone size={18} />,
+      path: '/dashboard/announcements',
+    },
   ];
 
-  const peopleLinks = [
-    { name: 'Attendance', icon: <Users size={18} />, path: '/attendance' },
-    { name: 'Leave Requests', icon: <CalendarClock size={18} />, path: '/leave' },
-    { name: 'Profile', icon: <User size={18} />, path: '/profile' },
-    { name: 'Settings', icon: <Settings size={18} />, path: '/settings' },
+  const peopleLinks: SidebarLinkItem[] = [
+    { name: 'Team', icon: <Users size={18} />, path: '/dashboard/team' },
+    { name: 'Attendance', icon: <CalendarCheck size={18} />, path: '/dashboard/attendance' },
+    { name: 'Leave Requests', icon: <CalendarClock size={18} />, path: '/dashboard/leave' },
+    { name: 'Profile', icon: <UserIcon size={18} />, path: '/dashboard/profile' },
+    { name: 'Settings', icon: <Settings size={18} />, path: '/dashboard/settings' },
   ];
 
-  const renderLinks = (links: any[]) => {
+  const renderLinks = (links: SidebarLinkItem[]) => {
     return links.map((link) => {
-      // Precise exact matching for home, startsWith for subroutes
-      const isActive = link.path === '/dashboard' 
-        ? location.pathname === '/dashboard' 
-        : location.pathname.startsWith(link.path);
+      const isActive =
+        link.path === '/dashboard'
+          ? location.pathname === '/dashboard'
+          : location.pathname === link.path || location.pathname.startsWith(`${link.path}/`);
 
       return (
         <NavLink
           key={link.name}
           to={link.path}
+          onClick={onCloseMobile}
           className="relative flex items-center justify-between px-3 py-1.5 mb-0.5 rounded-md text-[13px] outline-none z-10"
         >
           {isActive && (
@@ -64,7 +110,7 @@ const Sidebar = () => {
             {link.icon}
             <span>{link.name}</span>
           </motion.div>
-          {link.badge && (
+          {link.badge !== undefined && (
             <span className="bg-teal-primary text-white text-[10px] font-semibold px-1.5 py-0.5 rounded-md z-10">
               {link.badge}
             </span>
@@ -74,23 +120,55 @@ const Sidebar = () => {
     });
   };
 
+  const userDisplayName = user?.name || 'User';
+  const userInitials = employee?.avatarInitials || getInitials(user?.name);
+  const userSubtitle = employee?.role || 'Team Member';
+
   return (
-    <aside className="w-[220px] h-screen bg-white border-r border-gray-100 flex flex-col fixed left-0 top-0 overflow-y-auto">
-      {/* Logo Area */}
-      <div className="flex items-center gap-2 px-5 py-4">
-        <img src={tarkaLogo} alt="MINT Logo" className="w-5 h-5 object-contain" />
-        <span className="text-base font-bold text-gray-900">MINT</span>
-      </div>
+    <>
+      {isMobileOpen && (
+        <div
+          className="fixed inset-0 bg-black/40 z-40 md:hidden backdrop-blur-2xs transition-opacity"
+          onClick={onCloseMobile}
+          aria-hidden="true"
+        />
+      )}
+      <aside
+        className={`w-[220px] h-screen bg-white border-r border-gray-100 flex flex-col fixed left-0 top-0 overflow-y-auto z-50 transition-all duration-200 ease-in-out ${
+          isMobileOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full md:translate-x-0'
+        }`}
+      >
+        {/* Logo Area */}
+        <div className="flex items-center justify-between px-5 py-4">
+          <div className="flex items-center gap-2">
+            <img src={tarkaLogo} alt="MINT Logo" className="w-5 h-5 object-contain" />
+            <span className="text-base font-bold text-gray-900">MINT</span>
+          </div>
+          <button
+            type="button"
+            onClick={onCloseMobile}
+            className="md:hidden p-1 text-gray-400 hover:text-gray-700 rounded-lg"
+            aria-label="Close sidebar menu"
+          >
+            <X size={18} />
+          </button>
+        </div>
 
       {/* User Profile */}
       <div className="px-4 mb-6">
         <div className="flex items-center gap-2.5 p-2 bg-gray-50 rounded-xl">
-          <div className="w-8 h-8 rounded-full bg-teal-primary text-white flex items-center justify-center font-medium text-xs">
-            AM
+          <div className="w-8 h-8 rounded-full overflow-hidden bg-teal-primary text-white flex items-center justify-center font-medium text-xs shrink-0">
+            {user?.avatar ? (
+              <img src={user.avatar} alt={userDisplayName} className="w-full h-full object-cover" />
+            ) : (
+              userInitials
+            )}
           </div>
-          <div>
-            <h4 className="text-[13px] font-semibold text-gray-900 leading-tight">Alex Morgan</h4>
-            <p className="text-[11px] text-gray-500">Product Design</p>
+          <div className="overflow-hidden">
+            <h4 className="text-[13px] font-semibold text-gray-900 leading-tight truncate">
+              {userDisplayName}
+            </h4>
+            <p className="text-[11px] text-gray-500 truncate">{userSubtitle}</p>
           </div>
         </div>
       </div>
@@ -118,6 +196,7 @@ const Sidebar = () => {
         </button>
       </div>
     </aside>
+    </>
   );
 };
 

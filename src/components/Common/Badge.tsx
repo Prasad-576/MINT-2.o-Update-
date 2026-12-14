@@ -1,6 +1,6 @@
 import { ReactNode } from 'react';
 
-type BadgeColor = 'red' | 'orange' | 'green' | 'blue' | 'gray' | 'purple' | 'amber' | 'indigo';
+type BadgeColor = 'teal' | 'red' | 'orange' | 'green' | 'blue' | 'gray' | 'purple' | 'amber' | 'indigo';
 
 interface BadgeProps {
   children: ReactNode;
@@ -9,6 +9,7 @@ interface BadgeProps {
 }
 
 const colorStyles: Record<BadgeColor, string> = {
+  teal: 'bg-teal-50 text-teal-primary ring-1 ring-inset ring-teal-primary/15',
   red: 'bg-red-100 text-red-700',
   orange: 'bg-orange-100 text-orange-700',
   green: 'bg-green-100 text-green-700',

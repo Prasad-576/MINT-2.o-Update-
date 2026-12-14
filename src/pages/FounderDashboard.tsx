@@ -27,7 +27,7 @@ const FounderDashboard = () => {
       dueDate: 'tomorrow, 8:00 AM',
       assignedBy: 'Self-assigned',
       status: 'In Progress',
-      borderColor: 'border-red-500',
+      borderColor: 'border-l-red-500',
     },
     {
       title: 'Approve Q3 hiring plan',
@@ -38,7 +38,7 @@ const FounderDashboard = () => {
       dueDate: 'Fri, 4:00 PM',
       assignedBy: 'Riya Kapoor, HR Manager',
       status: 'In Progress',
-      borderColor: 'border-orange-500',
+      borderColor: 'border-l-orange-500',
     },
     {
       title: 'Record all-hands opening remarks',
@@ -49,7 +49,7 @@ const FounderDashboard = () => {
       dueDate: '29 Jul, 8:00 AM',
       assignedBy: 'Self-assigned',
       status: 'Not Started',
-      borderColor: 'border-green-500',
+      borderColor: 'border-l-green-500',
     },
   ];
 
